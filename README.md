@@ -1,6 +1,6 @@
 # Oráculo | Consultas de Tarot e Baralho Cigano
 
-Site de agendamento de consultas espirituais (Tarot e Baralho Cigano) com pagamento via Pix (SigiloPay).
+Site de agendamento de consultas espirituais (Tarot e Baralho Cigano) com pagamento via Pix (VyxPay).
 
 ## Rodar localmente
 
@@ -18,7 +18,14 @@ npm start              # http://localhost:3000
 4. Em **Storage**, conecte o **Upstash Redis** ao projeto (ele preenche `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` sozinho). Sem isso os pedidos não são guardados.
 5. Faça um **Redeploy** para aplicar as variáveis.
 
-O webhook da SigiloPay é configurado automaticamente com a URL do projeto na Vercel.
+### Configurar a VyxPay
+
+1. Em **Integrações > API** (painel VyxPay), crie uma chave. Use `sk_test_...` na sandbox e `sk_live_...` em produção; cadastre em `VYXPAY_API_KEY`.
+2. Ainda em **Integrações > API**, cadastre a URL de notificações: `https://SEU-SITE.vercel.app/api/webhook` e marque os eventos `payment.approved`, `payment.expired`, `payment.failed`, `payment.refunded` e `payment.chargeback`.
+3. Copie o segredo do webhook para `VYXPAY_WEBHOOK_SECRET`. O servidor valida a assinatura `VyxPay-Signature` (HMAC-SHA256) e recusa o que não bater.
+4. Preencha `CLIENT_EMAIL`, `CLIENT_PHONE` (formato `+5511999999999`) e `CLIENT_DOCUMENT`, exigidos pela VyxPay em toda cobrança.
+
+Se `VYXPAY_WEBHOOK_SECRET` ficar vazio, o site confirma o pagamento consultando `GET /payments/:id` a cada checagem de status (funciona, mas o webhook é o recomendado).
 Painel de pedidos: `https://SEU-SITE.vercel.app/admin?key=SUA_ADMIN_KEY`
 
 ## Preços (ficam em `app.js`, constante `BARALHOS`)
