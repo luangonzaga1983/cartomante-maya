@@ -23,7 +23,7 @@ npm start              # http://localhost:3000
 1. Em **Integrações > API** (painel VyxPay), crie uma chave. Use `sk_test_...` na sandbox e `sk_live_...` em produção; cadastre em `VYXPAY_API_KEY`.
 2. Ainda em **Integrações > API**, cadastre a URL de notificações: `https://SEU-SITE.vercel.app/api/webhook` e marque os eventos `payment.approved`, `payment.expired`, `payment.failed`, `payment.refunded` e `payment.chargeback`.
 3. Copie o segredo do webhook para `VYXPAY_WEBHOOK_SECRET`. O servidor valida a assinatura `VyxPay-Signature` (HMAC-SHA256) e recusa o que não bater.
-4. Preencha `CLIENT_EMAIL`, `CLIENT_PHONE` (formato `+5511999999999`) e `CLIENT_DOCUMENT`, exigidos pela VyxPay em toda cobrança.
+4. Os dados do pagador (e-mail, telefone e CPF) já vêm predefinidos no `app.js`. Só defina `CLIENT_EMAIL`, `CLIENT_PHONE` e `CLIENT_DOCUMENT` na Vercel se quiser trocá-los.
 
 Se `VYXPAY_WEBHOOK_SECRET` ficar vazio, o site confirma o pagamento consultando `GET /payments/:id` a cada checagem de status (funciona, mas o webhook é o recomendado).
 Painel de pedidos: `https://SEU-SITE.vercel.app/admin?key=SUA_ADMIN_KEY`

@@ -9,9 +9,10 @@ const {
   VYXPAY_WEBHOOK_SECRET = '',
   VYXPAY_API_URL = 'https://app.vyxpay.com.br/api/public/v1',
   ADMIN_KEY = '',
-  CLIENT_EMAIL,
-  CLIENT_PHONE,
-  CLIENT_DOCUMENT,
+  // dados fixos do pagador (a VyxPay exige); podem ser sobrescritos por variáveis de ambiente
+  CLIENT_EMAIL = 'cartomantemayattk@gmail.com',
+  CLIENT_PHONE = '+5511953455162',
+  CLIENT_DOCUMENT = '80324950888',
 } = process.env;
 
 const API = VYXPAY_API_URL.replace(/\/+$/, '');
