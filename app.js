@@ -63,7 +63,9 @@ async function vyx(metodo, caminho, corpo, idempotencyKey) {
     body: corpo ? JSON.stringify(corpo) : undefined,
     signal: AbortSignal.timeout(15000),
   });
-  const d = await r.json().catch(() => ({}));
+  const j = await r.json().catch(() => ({}));
+  // a API real devolve os dados dentro de { data: {...} }; a documentação mostra sem o envelope
+  const d = j && j.data && typeof j.data === 'object' && !Array.isArray(j.data) ? j.data : j;
   return { ok: r.ok, status: r.status, d };
 }
 
@@ -123,9 +125,11 @@ app.post('/api/pix', limite, async (req, res) => {
 
     const r = await vyx('POST', '/payments', body, id);
     const d = r.d;
-    const code = d.pix && d.pix.copy_paste;
+    const pix = d.pix || {};
+    const code = pix.copy_paste || pix.copia_e_cola || pix.code || pix.qr_code || pix.emv || pix.payload || '';
+    const imagem = pix.qr_code_base64 || pix.image || pix.qr_code_image || '';
     if (!r.ok || !code || ['failed', 'expired'].includes(String(d.status).toLowerCase())) {
-      console.error('Erro VyxPay:', r.status, JSON.stringify(d));
+      console.error('Erro VyxPay:', r.status, JSON.stringify(d), 'campos do pix:', Object.keys(pix).join(','));
       return res.status(502).json({ erro: 'Não consegui gerar o Pix agora. Tente novamente ou pague pelo WhatsApp.' });
     }
 
@@ -136,7 +140,7 @@ app.post('/api/pix', limite, async (req, res) => {
       perguntas: (Array.isArray(b.perguntas) ? b.perguntas : []).slice(0, 5).map((q) => txt(q, 1500)),
       formato: txt(b.formato, 40), obs: txt(b.obs, 1500),
     });
-    res.json({ id, code, image: '', expiresAt: d.expires_at || '' });
+    res.json({ id, code, image: imagem && !/^(data:|https?:)/.test(imagem) ? 'data:image/png;base64,' + imagem : imagem, expiresAt: d.expires_at || pix.expires_at || '' });
   } catch (e) {
     console.error(e);
     res.status(500).json({ erro: 'Erro interno ao gerar o Pix.' });
